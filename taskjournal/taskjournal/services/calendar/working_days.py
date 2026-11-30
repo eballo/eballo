@@ -22,12 +22,13 @@ class WorkingDaysService(BaseService):
         holiday_service: HolidayService | None = None,
         parser: DailyParserService | None = None,
         debug: bool = False,
+        holidays_enabled: bool = True,
     ) -> None:
         self.year = year
         self.debug = debug
         if holiday_service is None:
             holidays_path = join(BASE_DIR, f"{year}/{HOLIDAYS_FILE}")
-            holiday_service = HolidayService(filepath=holidays_path)
+            holiday_service = HolidayService(filepath=holidays_path, enabled=holidays_enabled)
         self.holiday_service = holiday_service
         self.parser = parser or DailyParserService()
 

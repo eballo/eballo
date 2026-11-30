@@ -52,14 +52,26 @@ class ReportCommands:
         file_service: FileService,
         time_service: TimeService,
         debug: bool = False,
+        holidays_enabled: bool = True,
+        fireman_enabled: bool = True,
     ) -> None:
         self.debug = debug
+        self.holidays_enabled = holidays_enabled
+        self.fireman_enabled = fireman_enabled
         self.jira = jira
         self.github = github
         self.ai_service = ai_service
         self.parser = parser
         self.file_service = file_service
         self.time_service = time_service
+
+    def _working_days(self, year: int) -> WorkingDaysService:
+        return WorkingDaysService(
+            year=year,
+            parser=self.parser,
+            debug=self.debug,
+            holidays_enabled=self.holidays_enabled,
+        )
 
     def _get_week_folder(self, date: datetime) -> str:
         week_folder = self.file_service.get_week_folder(BASE_DIR, date)
@@ -109,10 +121,10 @@ class ReportCommands:
 
         self._warn_incomplete_week_notes(custom_date, week_folder)
 
-        working_days_service = WorkingDaysService(year=custom_date.year, parser=self.parser)
+        working_days_service = self._working_days(custom_date.year)
         stats = working_days_service.get_week_stats(custom_date, week_folder)
 
-        is_fireman_week = FiremanService(custom_date).is_fireman_week()
+        is_fireman_week = FiremanService(custom_date, enabled=self.fireman_enabled).is_fireman_week()
         total_hours, total_minutes = self.time_service.seconds_to_hours_minutes(stats["total_time_seconds"])
 
         summary = []
@@ -167,9 +179,7 @@ class ReportCommands:
         if not exists(prev_folder):
             return ""
 
-        prev_stats = WorkingDaysService(
-            year=prev_date.year, parser=self.parser
-        ).get_week_stats(prev_date, prev_folder)
+        prev_stats = self._working_days(prev_date.year).get_week_stats(prev_date, prev_folder)
         if prev_stats["total_worked_days"] == 0:
             return ""
 
@@ -279,7 +289,7 @@ class ReportCommands:
         month_review_file = join(week_folder, f"month.{TEMPLATE_FORMAT}")
         month_content = self.file_service.load_template(MONTH_REVIEW_TEMPLATE)
 
-        working_days_service = WorkingDaysService(year=custom_date.year, parser=self.parser, debug=self.debug)
+        working_days_service = self._working_days(custom_date.year)
         stats = working_days_service.get_month_stats(custom_date, str(BASE_DIR))
 
         tasks = await self.jira.get_current_tasks_assigned_to_me_last_month()
@@ -318,7 +328,7 @@ class ReportCommands:
         quarter_review_file = join(week_folder, f"quarter.{TEMPLATE_FORMAT}")
         quarter_content = self.file_service.load_template(QUARTER_REVIEW_TEMPLATE)
 
-        working_days_service = WorkingDaysService(year=custom_date.year, parser=self.parser, debug=self.debug)
+        working_days_service = self._working_days(custom_date.year)
         stats = working_days_service.get_quarter_stats(custom_date, str(BASE_DIR))
 
         tasks = await self.jira.get_current_tasks_assigned_to_me_last_quarter()
@@ -360,7 +370,7 @@ class ReportCommands:
         year_content = self.file_service.load_template(YEAR_REVIEW_TEMPLATE)
 
         year = custom_date.year
-        working_days_service = WorkingDaysService(year=year, parser=self.parser, debug=self.debug)
+        working_days_service = self._working_days(year)
         stats = working_days_service.get_year_stats(year, str(BASE_DIR))
 
         tasks = await self.jira.get_current_tasks_assigned_to_me_last_year()
@@ -397,7 +407,7 @@ class ReportCommands:
 
     def compare_periods(self, period: str, year: int) -> list[dict[str, object]]:
         """Return stats for each month or quarter in the given year for side-by-side display."""
-        working_days_service = WorkingDaysService(year=year, parser=self.parser, debug=self.debug)
+        working_days_service = self._working_days(year)
         results: list[dict[str, object]] = []
 
         if period == "quarter":

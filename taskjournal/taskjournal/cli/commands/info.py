@@ -15,9 +15,12 @@ from taskjournal.config import (
     BACKUP_DIR,
     DAILY_ALARMS_ENABLED,
     EDITOR_APP,
+    FIREMAN_ENABLED,
+    HOLIDAYS_ENABLED,
     HOLIDAYS_FILE,
     MANAGER_NAME,
     TEMPLATE_FORMAT,
+    WORK_HOURS_ENABLED,
 )
 from taskjournal.services.calendar.fireman import FiremanService
 from taskjournal.services.calendar.holidays import HolidayService
@@ -164,52 +167,59 @@ def build_app() -> Typer:
         table.add_row("Dates", f"{monday.strftime('%d %b')} – {friday.strftime('%d %b %Y')}")
 
         accumulated_s = TimeService.get_accumulated_week_seconds(week_folder, today)
-        expected_s = TimeService.get_expected_week_seconds_before(week_folder, today)
-        extra_s = accumulated_s - expected_s
         acc_h, acc_m = TimeService.seconds_to_hours_minutes(accumulated_s)
-        exp_h, exp_m = TimeService.seconds_to_hours_minutes(expected_s)
-        extra_sign = "+" if extra_s >= 0 else "-"
-        ext_h, ext_m = TimeService.seconds_to_hours_minutes(abs(extra_s))
-        table.add_row(
-            "Hours",
-            f"{acc_h}h {acc_m:02d}m accumulated  ·  {exp_h}h {exp_m:02d}m expected  ·  "
-            f"[{'green' if extra_s >= 0 else 'yellow'}]{extra_sign}{ext_h}h {ext_m:02d}m[/{'green' if extra_s >= 0 else 'yellow'}]",
-        )
+        if WORK_HOURS_ENABLED:
+            expected_s = TimeService.get_expected_week_seconds_before(week_folder, today)
+            extra_s = accumulated_s - expected_s
+            exp_h, exp_m = TimeService.seconds_to_hours_minutes(expected_s)
+            extra_sign = "+" if extra_s >= 0 else "-"
+            ext_h, ext_m = TimeService.seconds_to_hours_minutes(abs(extra_s))
+            table.add_row(
+                "Hours",
+                f"{acc_h}h {acc_m:02d}m accumulated  ·  {exp_h}h {exp_m:02d}m expected  ·  "
+                f"[{'green' if extra_s >= 0 else 'yellow'}]{extra_sign}{ext_h}h {ext_m:02d}m[/{'green' if extra_s >= 0 else 'yellow'}]",
+            )
+        else:
+            table.add_row("Hours", f"{acc_h}h {acc_m:02d}m this week")
         table.add_row("", "")
 
         # ── Calendar ─────────────────────────────────────────────────────────
         _section(table, "Calendar")
-        holidays_path = path_join(str(BASE_DIR), f"{today.year}/{HOLIDAYS_FILE}")
-        try:
-            holiday_svc = HolidayService(filepath=holidays_path)
-            today_key = today.replace(hour=0, minute=0, second=0, microsecond=0)
-            today_holiday = holiday_svc.is_holiday(today_key)
-            if today_holiday:
-                table.add_row("Today", f"[cyan]holiday: {today_holiday.get('description', '')}[/cyan]")
-            days_until, next_hol_date, next_hol_desc = holiday_svc.get_days_until_next_holiday()
-            if next_hol_date:
-                table.add_row(
-                    "Next holiday",
-                    f"{next_hol_desc}  [dim]({next_hol_date.strftime('%d %b')} · in {days_until}d)[/dim]",
-                )
-            else:
-                table.add_row("Next holiday", "[dim]none scheduled[/dim]")
-        except Exception:
-            table.add_row("Holidays", "[dim]not configured[/dim]")
+        if HOLIDAYS_ENABLED:
+            holidays_path = path_join(str(BASE_DIR), f"{today.year}/{HOLIDAYS_FILE}")
+            try:
+                holiday_svc = HolidayService(filepath=holidays_path)
+                today_key = today.replace(hour=0, minute=0, second=0, microsecond=0)
+                today_holiday = holiday_svc.is_holiday(today_key)
+                if today_holiday:
+                    table.add_row("Today", f"[cyan]holiday: {today_holiday.get('description', '')}[/cyan]")
+                days_until, next_hol_date, next_hol_desc = holiday_svc.get_days_until_next_holiday()
+                if next_hol_date:
+                    table.add_row(
+                        "Next holiday",
+                        f"{next_hol_desc}  [dim]({next_hol_date.strftime('%d %b')} · in {days_until}d)[/dim]",
+                    )
+                else:
+                    table.add_row("Next holiday", "[dim]none scheduled[/dim]")
+            except Exception:
+                table.add_row("Holidays", "[dim]not configured[/dim]")
+        else:
+            table.add_row("Holidays", "[dim]disabled[/dim]")
 
-        try:
-            fireman_svc = FiremanService(create_datetime=today)
-            fireman_svc.load_and_parse()
-            if fireman_svc.is_fireman_week():
-                table.add_row("Firefighter", "[yellow]this is a firefighter week[/yellow]")
-            days_ff, next_ff_date = fireman_svc.get_next_week(today.date())
-            if next_ff_date:
-                table.add_row(
-                    "Next firefighter",
-                    f"[dim]{next_ff_date.strftime('%d %b %Y')} · in {days_ff}d[/dim]",
-                )
-        except Exception:
-            pass
+        if FIREMAN_ENABLED:
+            try:
+                fireman_svc = FiremanService(create_datetime=today)
+                fireman_svc.load_and_parse()
+                if fireman_svc.is_fireman_week():
+                    table.add_row("Firefighter", "[yellow]this is a firefighter week[/yellow]")
+                days_ff, next_ff_date = fireman_svc.get_next_week(today.date())
+                if next_ff_date:
+                    table.add_row(
+                        "Next firefighter",
+                        f"[dim]{next_ff_date.strftime('%d %b %Y')} · in {days_ff}d[/dim]",
+                    )
+            except Exception:
+                pass
         table.add_row("", "")
 
         # ── Integrations ─────────────────────────────────────────────────────

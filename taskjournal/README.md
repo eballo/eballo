@@ -216,6 +216,9 @@ Key variables:
 | `MANAGER_NAME` | Manager's name, used as default for 1-on-1 notes |
 | `SCREEN_TIME_ENABLED` | `true` to enable macOS Screen Time integration (requires Full Disk Access) |
 | `DAILY_ALARMS_ENABLED` | `true` (default) to create macOS Reminders on `wk daily start`; set to `false` to disable |
+| `WORK_HOURS_ENABLED` | `true` (default) tracks expected hours, weekly balance, estimated finish and alarms; `false` for work without fixed hours |
+| `HOLIDAYS_ENABLED` | `true` (default) uses the public holiday calendar; `false` ignores it |
+| `FIREMAN_ENABLED` | `true` (default) uses on-call (fireman) weeks; `false` ignores them |
 
 ## Requirements
 

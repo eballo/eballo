@@ -55,9 +55,13 @@ class DailyCommands:
         audit_service: DailyAuditService | None = None,
         sync_service: DailySyncService | None = None,
         statistics_service: DailyStatisticsService | None = None,
+        work_hours_enabled: bool = True,
+        fireman_enabled: bool = True,
     ) -> None:
         self.debug = debug
         self._alarms_enabled = daily_alarms_enabled
+        self._work_hours_enabled = work_hours_enabled
+        self._fireman_enabled = fireman_enabled
         self.jira = jira
         self.github = github
         self.task_formatter = task_formatter
@@ -139,7 +143,7 @@ class DailyCommands:
         current_file = basename(daily_notes_file)
         work_from = work_from if work_from else self.task_manager.get_work_from_location(create_datetime)
 
-        is_fireman_week = FiremanService(create_datetime).is_fireman_week()
+        is_fireman_week = FiremanService(create_datetime, enabled=self._fireman_enabled).is_fireman_week()
         firefighter = firefighter if firefighter else is_fireman_week
 
         default = self.task_manager.get_default_tasks()
@@ -179,9 +183,8 @@ class DailyCommands:
         epic_names = TaskManager.get_unique_epic_names(all_tasks)
         tags_line = f"Tags: {', '.join(epic_names)}" if epic_names else ""
 
-        break_h, break_m = TimeService.seconds_to_hours_minutes(
-            TimeService.get_expected_break_seconds(create_datetime)
-        )
+        expected_break = TimeService.get_expected_break_seconds(create_datetime) if self._work_hours_enabled else 0
+        break_h, break_m = TimeService.seconds_to_hours_minutes(expected_break)
         daily_notes_content = Template(template_content).render(
             day_name=create_datetime.strftime("%A"),
             date=create_datetime.strftime("%Y-%m-%d"),
@@ -202,6 +205,12 @@ class DailyCommands:
         )
 
         self.file_service.write_to_file(daily_notes_file, daily_notes_content)
+        logger.debug(f"Daily Notes created successfully {daily_notes_file}")
+
+        if not self._work_hours_enabled:
+            streak = self.get_streak_stats(create_datetime)
+            console.print(f"Streak: {streak['current']} day(s)  |  all-time best: {streak['longest']} day(s)")
+            return None
 
         week_folder = self._get_week_folder(create_datetime)
         accumulated_seconds = self.time_service.get_accumulated_week_seconds(week_folder, create_datetime)
@@ -219,7 +228,6 @@ class DailyCommands:
         extra_h, extra_m = TimeService.seconds_to_hours_minutes(abs(extra_seconds))
         today_h, today_m = TimeService.seconds_to_hours_minutes(today_work_seconds)
 
-        logger.debug(f"Daily Notes created successfully {daily_notes_file}")
         day_number = min(days_before_today + 1, 5)
         console.print(
             f"Day {day_number} of 5"
@@ -601,7 +609,8 @@ class DailyCommands:
     async def fix_note_automatically(self, date_str: str, file_path: str, issues: list[str]) -> list[str]:
         fixed: list[str] = []
 
-        if "missing end time" in issues:
+        # Without fixed hours there is no expected workday to infer the end time from.
+        if "missing end time" in issues and self._work_hours_enabled:
             lines = self.file_service.get_lines(file_path)
             _, start_time = self.time_service.get_start_time(lines)
             expected_seconds = TimeService.get_expected_workday_seconds(start_time)
@@ -647,7 +656,8 @@ class DailyCommands:
         if elapsed_hours is not None and finish_time is not None:
             console.print(f"Started time: {started_time}")
             console.print(f"Elapsed working time: {elapsed_hours:.2f}")
-            console.print(f"Estimated finish time: {finish_time.strftime('%Y-%m-%d %H:%M:%S')}")
+            if self._work_hours_enabled:
+                console.print(f"Estimated finish time: {finish_time.strftime('%Y-%m-%d %H:%M:%S')}")
         else:
             logger.error("Could not calculate working hours.")
 
