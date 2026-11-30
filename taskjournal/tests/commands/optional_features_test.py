@@ -27,6 +27,7 @@ def no_hours_cmd(mocker: MockerFixture) -> CommandManager:
         file_service=mocker.MagicMock(name="FileServiceMock"),
         time_service=time_service,
         roadmap_service=mocker.MagicMock(name="RoadmapServiceMock"),
+        profile_service=mocker.MagicMock(name="ProfileServiceMock"),
         daily_alarms_enabled=True,
         work_hours_enabled=False,
         holidays_enabled=False,

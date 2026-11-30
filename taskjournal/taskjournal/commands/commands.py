@@ -24,6 +24,7 @@ from taskjournal.services.integrations.jira import JiraService
 from taskjournal.services.integrations.screentime import ScreenTimeService
 from taskjournal.services.parser import DailyParserService
 from taskjournal.services.recurring import RecurringTasksService
+from taskjournal.services.profile import ProfileService
 from taskjournal.services.roadmap import RoadmapService
 from taskjournal.services.schedule import ScheduleService
 from taskjournal.services.task_manager import TaskManager
@@ -46,6 +47,7 @@ class CommandManager:
         file_service: FileService,
         time_service: TimeService,
         roadmap_service: RoadmapService,
+        profile_service: ProfileService,
         recurring_service: RecurringTasksService | None = None,
         feedback_service: FeedbackService | None = None,
         screen_time_service: ScreenTimeService | None = None,
@@ -108,6 +110,7 @@ class CommandManager:
             fireman_enabled=fireman_enabled,
         )
         self._roadmap = RoadmapCommands(roadmap=roadmap_service, task_commands=self._tasks)
+        self._profiles = profile_service
         self._search = SearchCommands()
         self._pr = PRCommands(
             github=github,
@@ -238,6 +241,17 @@ class CommandManager:
 
     def add_task_to_daily(self, date: datetime, description: str) -> None:
         return self._tasks.add_task_to_daily(date, description)
+
+    # ── Profiles ──────────────────────────────────────────────────────────────
+
+    def list_profiles(self) -> list[str]:
+        return self._profiles.list_profiles()
+
+    def saved_profile(self) -> str:
+        return self._profiles.saved_profile()
+
+    def use_profile(self, profile: str) -> str:
+        return self._profiles.use(profile)
 
     # ── Roadmap ───────────────────────────────────────────────────────────────
 

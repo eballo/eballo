@@ -199,6 +199,7 @@ def cmd(mocker: MockerFixture) -> CommandManager:
         file_service=mocker.MagicMock(name="FileServiceMock"),
         time_service=time_service,
         roadmap_service=mocker.MagicMock(name="RoadmapServiceMock"),
+        profile_service=mocker.MagicMock(name="ProfileServiceMock"),
         daily_alarms_enabled=False,
     )
 
