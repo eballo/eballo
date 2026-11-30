@@ -16,9 +16,15 @@ class DailyNotesAudit(Protocol):
 
 
 class DailyStatisticsService:
-    def __init__(self, parser: DailyParserService, audit: DailyNotesAudit) -> None:
+    def __init__(
+        self,
+        parser: DailyParserService,
+        audit: DailyNotesAudit,
+        holidays_enabled: bool = True,
+    ) -> None:
         self.parser = parser
         self.audit = audit
+        self.holidays_enabled = holidays_enabled
 
     def get_streak_stats(self, today: datetime) -> dict[str, object]:
         all_dates = set(self.audit.iter_streak_dates())
@@ -33,7 +39,7 @@ class DailyStatisticsService:
                 return True
             if d.year not in holiday_cache:
                 path = join(str(BASE_DIR), f"{d.year}/{HOLIDAYS_FILE}")
-                holiday_cache[d.year] = HolidayService(filepath=path)
+                holiday_cache[d.year] = HolidayService(filepath=path, enabled=self.holidays_enabled)
             return holiday_cache[d.year].is_holiday(datetime(d.year, d.month, d.day)) is not None
 
         def _next_working(d: date_t) -> date_t:

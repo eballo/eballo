@@ -15,6 +15,7 @@ class HolidayService(BaseService):
         self,
         filepath: str,
         debug: bool = False,
+        enabled: bool = True,
     ) -> None:
         self.debug = debug
         self.holidays: dict[datetime, dict[str, str]] = (
@@ -23,7 +24,8 @@ class HolidayService(BaseService):
         self.categories: dict[str, list[datetime]] = defaultdict(
             list
         )  # Maps category -> list of dates
-        self.load_and_parse(filepath)
+        if enabled:
+            self.load_and_parse(filepath)
 
     def load_and_parse(self, filepath: str) -> None:
         """Reads the file and parses dates, descriptions, and categories."""
