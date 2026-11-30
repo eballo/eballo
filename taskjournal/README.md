@@ -1,6 +1,6 @@
 # Task Journal
 
-[![Version](https://img.shields.io/badge/version-0.90.0-blue.svg)](#task-journal)
+[![Version](https://img.shields.io/badge/version-0.91.0-blue.svg)](#task-journal)
 [![Python](https://img.shields.io/badge/python-3.14%2B-3776AB.svg?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9.svg?logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC.svg?logo=pytest&logoColor=white)](https://docs.pytest.org/)
@@ -207,6 +207,21 @@ Or run the interactive wizard:
 ```bash
 wk setup
 ```
+
+### Profiles
+
+Set `WK_PROFILE` to keep separate journals (for example work and a side project).
+Each profile reads its own `~/.config/taskjournal/<profile>.env`; without it, `.env` is used.
+
+```bash
+WK_PROFILE=myproject wk setup        # creates ~/.config/taskjournal/myproject.env
+alias wkp="WK_PROFILE=myproject wk"  # then: wkp daily start
+```
+
+A named profile without its own `BASE_DIR`/`BACKUP_DIR` defaults to
+`~/Documents/DailyNotes-<profile>` and `~/Documents/Backup-<profile>`, so it never writes
+into the default journal. Point `BASE_PROJECT` to a folder with a `templates/` directory to
+use profile-specific templates. `wk info show` and `wk --version` show the active profile.
 
 Key variables:
 
