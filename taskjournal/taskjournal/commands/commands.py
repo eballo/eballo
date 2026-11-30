@@ -5,9 +5,11 @@ from taskjournal.commands.admin import AdminCommands
 from taskjournal.commands.daily import DailyCommands
 from taskjournal.commands.pr import PRCommands
 from taskjournal.commands.reports import ReportCommands
+from taskjournal.commands.roadmap import RoadmapCommands
 from taskjournal.commands.search import SearchCommands
 from taskjournal.commands.tasks import TaskCommands
 from taskjournal.models.github import PullRequest, RepoCommitStat
+from taskjournal.models.roadmap import RoadmapItem
 from taskjournal.models.task import Task
 from taskjournal.repositories.task_formatter import TaskFormatter
 from taskjournal.services.ai.base import AIService
@@ -22,6 +24,7 @@ from taskjournal.services.integrations.jira import JiraService
 from taskjournal.services.integrations.screentime import ScreenTimeService
 from taskjournal.services.parser import DailyParserService
 from taskjournal.services.recurring import RecurringTasksService
+from taskjournal.services.roadmap import RoadmapService
 from taskjournal.services.schedule import ScheduleService
 from taskjournal.services.task_manager import TaskManager
 from taskjournal.services.time import TimeService
@@ -42,6 +45,7 @@ class CommandManager:
         schedule_service: ScheduleService,
         file_service: FileService,
         time_service: TimeService,
+        roadmap_service: RoadmapService,
         recurring_service: RecurringTasksService | None = None,
         feedback_service: FeedbackService | None = None,
         screen_time_service: ScreenTimeService | None = None,
@@ -96,6 +100,7 @@ class CommandManager:
             time_service=time_service,
             debug=debug,
         )
+        self._roadmap = RoadmapCommands(roadmap=roadmap_service, task_commands=self._tasks)
         self._search = SearchCommands()
         self._pr = PRCommands(
             github=github,
@@ -226,6 +231,16 @@ class CommandManager:
 
     def add_task_to_daily(self, date: datetime, description: str) -> None:
         return self._tasks.add_task_to_daily(date, description)
+
+    # ── Roadmap ───────────────────────────────────────────────────────────────
+
+    def list_roadmap(
+        self, include_done: bool = False, epic: str | None = None, search: str | None = None
+    ) -> list[RoadmapItem]:
+        return self._roadmap.list_roadmap(include_done=include_done, epic=epic, search=search)
+
+    def pick_roadmap_item(self, item_id: str, date: datetime) -> str:
+        return self._roadmap.pick_roadmap_item(item_id, date)
 
     def complete_task_in_daily(self, date: datetime, description: str) -> bool:
         return self._tasks.complete_task_in_daily(date, description)

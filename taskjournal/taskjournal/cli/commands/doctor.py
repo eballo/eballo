@@ -47,6 +47,10 @@ def build_app() -> Typer:
         checks.append(("Jira", container.jira().health_check()))
         checks.append(("GitHub", container.github().health_check()))
         checks.append(("AI", container.ai_service().health_check()))
+        roadmap = container.roadmap_service()
+        # The roadmap is optional: only check it once a file is configured.
+        if roadmap.roadmap_file:
+            checks.append(("Roadmap", roadmap.health_check()))
 
         _print_report(checks)
         if any(result.status == ServiceStatus.ERROR for _, result in checks):

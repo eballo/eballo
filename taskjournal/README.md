@@ -72,6 +72,19 @@ For the full explanation of features, configuration, and command examples, see:
 
 All task commands accept `--date YYYY-MM-DD` to target a specific day.
 
+### Roadmap (`wk roadmap`)
+
+Pick tasks from a markdown roadmap (`ROADMAP_FILE`) into today's notes. Tasks are the rows of
+`| # | Tasca | … | Estat |` tables (or `ID`/`Task`/`Status`) under `## Epic …` headings. A task is
+closed when its `Estat` starts with ✅, ❌, 💤 or 🗑️, when its id is `[x] 1.A.1`, or when it has no
+status and the epic says `**Estat:** ✅`.
+
+- `wk roadmap` — list pending tasks grouped by epic
+- `wk roadmap --epic 18` / `--epic passaport` — one epic, by number or name
+- `wk roadmap --search omap` — tasks mentioning a word
+- `wk roadmap --all` — include closed tasks
+- `wk roadmap pick 18.7` — add task 18.7 to today's planned tasks as `[18.7] <title>`
+
 ### Quick capture (`wk note`, `wk standup`)
 
 - `wk note "text"` — append a timestamped note to today's Notes section without opening the file
@@ -213,6 +226,7 @@ Key variables:
 | `HOME_WIFI` | Home WiFi SSID for automatic location detection |
 | `OFFICE_WIFI` | Office WiFi SSID for automatic location detection |
 | `EDITOR_APP` | macOS app to open notes (e.g. `Obsidian`) |
+| `ROADMAP_FILE` | Markdown roadmap used by `wk roadmap` (optional) |
 | `MANAGER_NAME` | Manager's name, used as default for 1-on-1 notes |
 | `SCREEN_TIME_ENABLED` | `true` to enable macOS Screen Time integration (requires Full Disk Access) |
 | `DAILY_ALARMS_ENABLED` | `true` (default) to create macOS Reminders on `wk daily start`; set to `false` to disable |
