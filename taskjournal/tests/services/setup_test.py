@@ -5,7 +5,8 @@ from pytest_mock import MockerFixture
 
 from taskjournal.config import TEMPLATE_FORMAT
 from taskjournal.constants import PLACEHOLDER_HOME_WIFI, PLACEHOLDER_OFFICE_WIFI
-from taskjournal.services.setup import SetupService, _DEFAULTS, ENV_PATH
+from taskjournal.config import ENV_PATH
+from taskjournal.services.setup import SetupService, _DEFAULTS
 
 
 @fixture

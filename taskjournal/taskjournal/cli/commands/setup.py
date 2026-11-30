@@ -7,7 +7,8 @@ from typer import confirm, prompt, Exit, Context, Typer
 
 from taskjournal.cli.context import get_container
 from taskjournal.services.logger import console
-from taskjournal.services.setup import SetupService, ENV_PATH
+from taskjournal.config import ENV_PATH
+from taskjournal.services.setup import SetupService
 
 
 def build_app() -> Typer:

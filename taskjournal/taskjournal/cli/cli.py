@@ -3,6 +3,7 @@ from datetime import datetime
 from typer import Exit, Typer, Context, Option
 
 from taskjournal.cli import version as app_version
+from taskjournal.config import PROFILE
 from taskjournal.container import AppContainer
 from taskjournal.cli.commands.alarm import build_app as build_alarm
 from taskjournal.cli.commands.backup import build_app as build_backup
@@ -33,7 +34,8 @@ APP_NAME = "wk"
 def _version_callback(value: bool) -> None:
     if value:
         configure_logging()
-        logger.info(f"{APP_NAME} {app_version}")
+        profile_suffix = f" (profile: {PROFILE})" if PROFILE else ""
+        logger.info(f"{APP_NAME} {app_version}{profile_suffix}")
         raise Exit()
 
 

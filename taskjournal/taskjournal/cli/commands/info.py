@@ -16,7 +16,9 @@ from taskjournal.config import (
     DAILY_ALARMS_ENABLED,
     EDITOR_APP,
     HOLIDAYS_FILE,
+    ENV_PATH,
     MANAGER_NAME,
+    PROFILE,
     TEMPLATE_FORMAT,
 )
 from taskjournal.services.calendar.fireman import FiremanService
@@ -24,7 +26,6 @@ from taskjournal.services.calendar.holidays import HolidayService
 from taskjournal.models.task import Status
 from taskjournal.services.base import BaseService, ServiceStatus
 from taskjournal.services.logger import console
-from taskjournal.services.setup import ENV_PATH
 from taskjournal.services.time import TimeService
 
 _ICON = {
@@ -93,6 +94,7 @@ def build_app() -> Typer:
 
         # ── System ───────────────────────────────────────────────────────────
         _section(table, "System")
+        table.add_row("Profile", PROFILE or "default")
         env_ok = ENV_PATH.exists()
         table.add_row(
             "Config file",

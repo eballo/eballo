@@ -195,6 +195,21 @@ Or run the interactive wizard:
 wk setup
 ```
 
+### Profiles
+
+Set `WK_PROFILE` to keep separate journals (for example work and a side project).
+Each profile reads its own `~/.config/taskjournal/<profile>.env`; without it, `.env` is used.
+
+```bash
+WK_PROFILE=myproject wk setup        # creates ~/.config/taskjournal/myproject.env
+alias wkp="WK_PROFILE=myproject wk"  # then: wkp daily start
+```
+
+A named profile without its own `BASE_DIR`/`BACKUP_DIR` defaults to
+`~/Documents/DailyNotes-<profile>` and `~/Documents/Backup-<profile>`, so it never writes
+into the default journal. Point `BASE_PROJECT` to a folder with a `templates/` directory to
+use profile-specific templates. `wk info show` and `wk --version` show the active profile.
+
 Key variables:
 
 | Variable | Purpose |

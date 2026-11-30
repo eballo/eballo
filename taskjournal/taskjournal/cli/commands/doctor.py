@@ -7,7 +7,7 @@ from typer import Context, Exit, Typer
 from taskjournal.cli.context import get_container
 from taskjournal.services.base import HealthCheckResult, ServiceStatus
 from taskjournal.services.logger import console
-from taskjournal.services.setup import ENV_PATH
+from taskjournal.config import ENV_PATH
 
 _STATUS_ICON = {
     ServiceStatus.OK: "[green]✓[/green]",
