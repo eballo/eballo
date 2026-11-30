@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.91.0
+
+- Make work hours, holidays and fireman weeks optional
+
 ## 0.90.1
 
 - Fix the release workflow (Python 3.15 broke bump2version) and ship WK_PROFILE (#171)
