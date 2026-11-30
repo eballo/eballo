@@ -42,6 +42,13 @@ ROADMAP = dedent("""\
     | 4.1 | Still owed by the author | ⏳ Teu |
 
     - [ ] Loose checkbox items are not roadmap tasks
+
+    ## Epic 5 — Bullets
+
+    - ✅ **5.1** Done already.
+    - ⏳ **5.2** **Measure the limits**: connections and processes
+    - ➡️ **5.3** Moved to another epic
+    - ⏳ Not a task without an id
     """).splitlines()
 
 
@@ -59,6 +66,9 @@ class TestParse:
             "3.A.1",
             "3.A.2",
             "4.1",
+            "5.1",
+            "5.2",
+            "5.3",
         ]
         assert items[1].epic == "Epic 2 — Maps"
         assert items[1].priority == "🔴 Alta"
@@ -66,13 +76,22 @@ class TestParse:
     def test_open_items_are_the_ones_left_to_pick(self) -> None:
         pending = [i.id for i in RoadmapService.parse(ROADMAP) if not i.done]
 
-        assert pending == ["2.1", "3.A.2", "4.1"]
+        assert pending == ["2.1", "3.A.2", "4.1", "5.2"]
 
     def test_row_without_status_follows_its_epic(self) -> None:
         item = RoadmapService.parse(ROADMAP)[0]
 
         assert item.done is True
         assert item.status == ""
+
+    def test_bullet_task_keeps_its_mark_as_status(self) -> None:
+        item = next(i for i in RoadmapService.parse(ROADMAP) if i.id == "5.2")
+
+        assert item.status == "⏳"
+        assert item.epic == "Epic 5 — Bullets"
+        assert (
+            short_title(item.title) == "Measure the limits: connections and processes"
+        )
 
 
 class TestShortTitle:
@@ -89,6 +108,12 @@ class TestShortTitle:
         )
 
         assert short_title(title) == "Auditoria de CSS mort amb coverage de Chrome"
+
+    def test_drops_italics_and_leading_date(self) -> None:
+        assert (
+            short_title("*(22/11/2026)* **Second incident** on the 21st")
+            == "Second incident on the 21st"
+        )
 
     def test_truncates_long_titles(self) -> None:
         assert short_title("x" * 200, max_length=10) == "xxxxxxxxx…"
@@ -118,7 +143,7 @@ class TestService:
         result = RoadmapService(str(roadmap)).health_check()
 
         assert result.status == ServiceStatus.OK
-        assert result.message.startswith("3 pending")
+        assert result.message.startswith("4 pending")
 
     def test_health_check_unconfigured_and_missing(self, tmp_path: Path) -> None:
         assert RoadmapService("").health_check().status == ServiceStatus.UNCONFIGURED

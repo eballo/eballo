@@ -75,9 +75,9 @@ All task commands accept `--date YYYY-MM-DD` to target a specific day.
 ### Roadmap (`wk roadmap`)
 
 Pick tasks from a markdown roadmap (`ROADMAP_FILE`) into today's notes. Tasks are the rows of
-`| # | Tasca | … | Estat |` tables (or `ID`/`Task`/`Status`) under `## Epic …` headings. A task is
-closed when its `Estat` starts with ✅, ❌, 💤 or 🗑️, when its id is `[x] 1.A.1`, or when it has no
-status and the epic says `**Estat:** ✅`.
+`| # | Tasca | … | Estat |` tables (or `ID`/`Task`/`Status`) under `## Epic …` headings, and bullets
+like `- ⏳ **35.7** text`. A task is closed when its status starts with ✅, ❌, 💤, 🗑️ or ➡️, when its
+id is `[x] 1.A.1`, or when it has no status and the epic says `**Estat:** ✅`.
 
 - `wk roadmap` — list pending tasks grouped by epic
 - `wk roadmap --epic 18` / `--epic passaport` — one epic, by number or name

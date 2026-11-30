@@ -8,11 +8,15 @@ _ID_HEADERS = {"#", "ID"}
 _TITLE_HEADERS = {"Tasca", "Task"}
 _STATUS_HEADERS = {"Estat", "Status"}
 _PRIORITY_HEADERS = {"Prioritat", "Priority"}
-# ✅ done, ❌/💤/🗑️ discarded or parked: none of them is work left to pick.
-_CLOSED_MARKS = ("✅", "❌", "💤", "🗑")
+# ✅ done, ❌/💤/🗑️ discarded or parked, ➡️ moved elsewhere: none of them is work left to pick.
+_CLOSED_MARKS = ("✅", "❌", "💤", "🗑", "➡")
 _EPIC_DONE = re_compile(r"^\*\*(Estat|Status):\*\*\s*✅")
 _CHECKBOX_ID = re_compile(r"^\[([ xX~-])\]\s*(\S+)$")
 _SEPARATOR = re_compile(r"^\|[\s|:-]+\|?$")
+# "- ⏳ **35.7** Decisions obertes: …" — the bullet form some epics use instead of a table.
+_BULLET_TASK = re_compile(
+    r"^-\s+(\S+)\s+\*\*([0-9A-Za-z]+(?:\.[0-9A-Za-z]+)+)\*\*\s*(.*)$"
+)
 _SHORT_TITLE_MAX = 100
 # A lead-in like "**catalunya-gmap**: …" is a label, not the task, so only cut
 # at the first clause when what is left still says something.
@@ -21,7 +25,8 @@ _SHORT_TITLE_MIN_CLAUSE = 30
 
 def short_title(title: str, max_length: int = _SHORT_TITLE_MAX) -> str:
     """First clause of a roadmap task, small enough for a daily-note line."""
-    text = sub(r"\*\*|`", "", title).strip()
+    text = sub(r"\*+|`", "", title).strip()
+    text = sub(r"^\(\d{1,2}/\d{1,2}/\d{4}\)\s*", "", text)
     for separator in (" — ", ". ", "; ", ": "):
         head = text.split(separator, 1)[0]
         if _SHORT_TITLE_MIN_CLAUSE <= len(head) < len(text):
@@ -83,6 +88,15 @@ class RoadmapService(BaseService):
                 continue
             if not line.startswith("|"):
                 header = None
+                bullet = _BULLET_TASK.match(line)
+                if bullet:
+                    mark, item_id, title = bullet.groups()
+                    done = mark.startswith(_CLOSED_MARKS)
+                    items.append(
+                        RoadmapItem(
+                            id=item_id, title=title, epic=epic, status=mark, done=done
+                        )
+                    )
                 continue
 
             cells = [cell.strip() for cell in line.strip("|").split("|")]
