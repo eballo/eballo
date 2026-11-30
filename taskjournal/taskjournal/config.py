@@ -8,6 +8,8 @@ from dotenv import load_dotenv
 from taskjournal.constants import PLACEHOLDER_HOME_WIFI, PLACEHOLDER_OFFICE_WIFI
 
 CONFIG_DIR = Path.home() / ".config" / "taskjournal"
+# Written by `wk profile use`; WK_PROFILE still wins so one command can override it.
+ACTIVE_PROFILE_FILE = CONFIG_DIR / "active_profile"
 
 
 def resolve_profile(raw: str | None) -> str:
@@ -17,6 +19,13 @@ def resolve_profile(raw: str | None) -> str:
             f"Invalid WK_PROFILE '{profile}': use only letters, digits, '-' and '_'."
         )
     return profile
+
+
+def read_active_profile(path: Path = ACTIVE_PROFILE_FILE) -> str:
+    try:
+        return path.read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
 
 
 def env_path_for(profile: str, config_dir: Path = CONFIG_DIR) -> Path:
@@ -29,7 +38,7 @@ def default_dir_for(name: str, profile: str) -> Path:
     return Path.home() / "Documents" / (f"{name}-{profile}" if profile else name)
 
 
-PROFILE = resolve_profile(os.getenv("WK_PROFILE"))
+PROFILE = resolve_profile(os.getenv("WK_PROFILE") or read_active_profile())
 ENV_PATH = env_path_for(PROFILE)
 DEFAULT_BASE_DIR = default_dir_for("DailyNotes", PROFILE)
 DEFAULT_BACKUP_DIR = default_dir_for("Backup", PROFILE)

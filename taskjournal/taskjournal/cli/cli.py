@@ -14,6 +14,7 @@ from taskjournal.cli.commands.holidays import build_app as build_holidays
 from taskjournal.cli.commands.info import build_app as build_info
 from taskjournal.cli.commands.migrate import build_app as build_migrate
 from taskjournal.cli.commands.pr import build_app as build_pr
+from taskjournal.cli.commands.profile import build_app as build_profile
 from taskjournal.cli.commands.report import build_app as build_report
 from taskjournal.cli.commands.roadmap import build_app as build_roadmap
 from taskjournal.cli.commands.search import build_app as build_search
@@ -70,6 +71,7 @@ def create_app(container: AppContainer | None = None) -> Typer:
     app.add_typer(build_fireman(), name="fireman", rich_help_panel="📅 Calendar")
     # Admin
     app.add_typer(build_setup(), name="setup", rich_help_panel="🔧 Admin")
+    app.add_typer(build_profile(), name="profile", rich_help_panel="🔧 Admin")
     app.add_typer(build_doctor(), name="doctor", rich_help_panel="🔧 Admin")
     app.add_typer(build_backup(), name="backup", rich_help_panel="🔧 Admin")
     app.add_typer(build_migrate(), name="migrate", rich_help_panel="🔧 Admin")

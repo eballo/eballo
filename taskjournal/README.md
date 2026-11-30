@@ -214,9 +214,14 @@ Set `WK_PROFILE` to keep separate journals (for example work and a side project)
 Each profile reads its own `~/.config/taskjournal/<profile>.env`; without it, `.env` is used.
 
 ```bash
-WK_PROFILE=myproject wk setup        # creates ~/.config/taskjournal/myproject.env
-alias wkp="WK_PROFILE=myproject wk"  # then: wkp daily start
+WK_PROFILE=myproject wk setup   # creates ~/.config/taskjournal/myproject.env
+wk profile                      # list profiles, ● marks the one in use
+wk profile use myproject        # use it from now on, in every terminal
+wk profile use default          # back to ~/.config/taskjournal/.env
+WK_PROFILE=default wk info      # one command with another profile
 ```
+
+The chosen profile is saved in `~/.config/taskjournal/active_profile`; `WK_PROFILE` overrides it.
 
 A named profile without its own `BASE_DIR`/`BACKUP_DIR` defaults to
 `~/Documents/DailyNotes-<profile>` and `~/Documents/Backup-<profile>`, so it never writes
