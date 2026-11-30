@@ -28,6 +28,7 @@ from taskjournal.services.time import TimeService
 from taskjournal.services.wifi import WifiService
 from taskjournal.services.calendar.working_days import WorkingDaysService
 from taskjournal.services.recurring import RecurringTasksService
+from taskjournal.services.roadmap import RoadmapService
 from taskjournal.services.daily_audit import DailyAuditService
 from taskjournal.services.daily_sync import DailySyncService
 from taskjournal.services.daily_statistics import DailyStatisticsService
@@ -102,6 +103,7 @@ class AppContainer(containers.DeclarativeContainer):
     )
     task_formatter = providers.Singleton(TaskFormatter, strategy=format_strategy)
     recurring_service = providers.Singleton(RecurringTasksService)
+    roadmap_service = providers.Singleton(RoadmapService, roadmap_file=config.ROADMAP_FILE)
     daily_parser = providers.Singleton(DailyParserService)
     feedback_service = providers.Singleton(FeedbackService, base_dir=str(config.BASE_DIR))
     screen_time_service = providers.Singleton(ScreenTimeService, enabled=config.SCREEN_TIME_ENABLED)
@@ -166,6 +168,7 @@ class AppContainer(containers.DeclarativeContainer):
         file_service=file_service,
         time_service=time_service,
         recurring_service=recurring_service,
+        roadmap_service=roadmap_service,
         feedback_service=feedback_service,
         screen_time_service=screen_time_service,
         daily_alarms_enabled=config.DAILY_ALARMS_ENABLED,

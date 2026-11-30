@@ -115,3 +115,6 @@ OFFICE_WIFI = os.getenv("OFFICE_WIFI", PLACEHOLDER_OFFICE_WIFI)
 
 # Editor
 EDITOR_APP = os.getenv("EDITOR_APP", "Obsidian")
+
+# Roadmap markdown file to pick tasks from (wk roadmap)
+ROADMAP_FILE = os.getenv("ROADMAP_FILE", "")
