@@ -71,7 +71,11 @@ class JiraService(BaseService):
 
     def get_active_sprint(self) -> Sprint | None:
         if not self.jira:
-            logger.warning("Jira service unavailable.")
+            # An unconfigured Jira is a choice (e.g. a side-project profile), not a failure.
+            if self._api_token == _UNCONFIGURED_TOKEN:
+                logger.debug("Jira not configured, skipping sprint lookup.")
+            else:
+                logger.warning("Jira service unavailable.")
             return None
         try:
             # Only fetch active sprints to avoid pagination issues
