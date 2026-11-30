@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.93.0
+
+- Add wk profile to list profiles and switch the active one
+
 ## 0.92.0
 
 - Add wk roadmap to list roadmap tasks and pick them into the daily notes
