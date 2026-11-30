@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.90.1
+
+- Fix the release workflow (Python 3.15 broke bump2version) and ship WK_PROFILE (#171)
+
 ## 0.90.0
 
 - Bump astral-sh/setup-uv from 10.3.0 to 10.3.2 in the github-actions group
