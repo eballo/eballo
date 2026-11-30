@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.92.0
+
+- Add wk roadmap to list roadmap tasks and pick them into the daily notes
+
 ## 0.91.0
 
 - Make work hours, holidays and fireman weeks optional
