@@ -54,6 +54,9 @@ class CommandManager:
         daily_audit: DailyAuditService | None = None,
         daily_sync: DailySyncService | None = None,
         daily_statistics: DailyStatisticsService | None = None,
+        work_hours_enabled: bool = True,
+        holidays_enabled: bool = True,
+        fireman_enabled: bool = True,
     ) -> None:
         self.jira = jira
         self.github = github
@@ -84,6 +87,8 @@ class CommandManager:
             audit_service=daily_audit,
             sync_service=daily_sync,
             statistics_service=daily_statistics,
+            work_hours_enabled=work_hours_enabled,
+            fireman_enabled=fireman_enabled,
         )
         self._tasks = TaskCommands(
             parser=parser,
@@ -99,6 +104,8 @@ class CommandManager:
             file_service=file_service,
             time_service=time_service,
             debug=debug,
+            holidays_enabled=holidays_enabled,
+            fireman_enabled=fireman_enabled,
         )
         self._roadmap = RoadmapCommands(roadmap=roadmap_service, task_commands=self._tasks)
         self._search = SearchCommands()

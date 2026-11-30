@@ -116,6 +116,7 @@ class AppContainer(containers.DeclarativeContainer):
     working_days_service = providers.Factory(
         WorkingDaysService,
         parser=daily_parser,
+        holidays_enabled=config.HOLIDAYS_ENABLED,
     )
 
     # Task manager — singleton with injected parser and wifi
@@ -143,6 +144,7 @@ class AppContainer(containers.DeclarativeContainer):
         DailyStatisticsService,
         parser=daily_parser,
         audit=daily_audit,
+        holidays_enabled=config.HOLIDAYS_ENABLED,
     )
 
     # Composite services
@@ -173,4 +175,7 @@ class AppContainer(containers.DeclarativeContainer):
         daily_audit=daily_audit,
         daily_sync=daily_sync,
         daily_statistics=daily_statistics,
+        work_hours_enabled=config.WORK_HOURS_ENABLED,
+        holidays_enabled=config.HOLIDAYS_ENABLED,
+        fireman_enabled=config.FIREMAN_ENABLED,
     )

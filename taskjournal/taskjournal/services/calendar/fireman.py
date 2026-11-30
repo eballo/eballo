@@ -8,10 +8,12 @@ from taskjournal.services.logger import console, logger
 
 
 class FiremanService(BaseService):
-    def __init__(self, create_datetime: datetime) -> None:
+    def __init__(self, create_datetime: datetime, enabled: bool = True) -> None:
         self.fireman_weeks: set[date] = set()
         self.create_datetime = create_datetime
-        self.load_and_parse()
+        self.enabled = enabled
+        if enabled:
+            self.load_and_parse()
 
     @staticmethod
     def _get_monday(date_obj: date) -> date:

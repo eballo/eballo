@@ -162,6 +162,33 @@ class TestJira:
         # then
         assert jira_service.get_active_sprint() is None
 
+    def test_get_active_sprint_is_quiet_when_jira_not_configured(
+        self, mocker: MockerFixture
+    ) -> None:
+        # given
+        service = JiraService("your-jira-key", "me@example.com", "1", "org")
+        warning = mocker.patch("taskjournal.services.integrations.jira.logger.warning")
+
+        # when
+        sprint = service.get_active_sprint()
+
+        # then
+        assert sprint is None
+        warning.assert_not_called()
+
+    def test_get_active_sprint_warns_when_configured_but_unavailable(
+        self, jira_service: JiraService, mocker: MockerFixture
+    ) -> None:
+        # given
+        jira_service.jira = None
+        warning = mocker.patch("taskjournal.services.integrations.jira.logger.warning")
+
+        # when
+        jira_service.get_active_sprint()
+
+        # then
+        warning.assert_called_once_with("Jira service unavailable.")
+
     def test_get_active_sprint_returns_active_sprint(
         self, jira_service: JiraService
     ) -> None:
