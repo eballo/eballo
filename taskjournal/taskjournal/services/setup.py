@@ -4,18 +4,23 @@ from pathlib import Path
 
 from jinja2 import Template
 
-from taskjournal.config import FIREMAN_WEEKS_TEMPLATE, HOLIDAYS_TEMPLATE, TEMPLATE_FORMAT
+from taskjournal.config import (
+    DEFAULT_BACKUP_DIR,
+    DEFAULT_BASE_DIR,
+    ENV_PATH,
+    FIREMAN_WEEKS_TEMPLATE,
+    HOLIDAYS_TEMPLATE,
+    TEMPLATE_FORMAT,
+)
 from taskjournal.constants import PLACEHOLDER_HOME_WIFI, PLACEHOLDER_OFFICE_WIFI
 from taskjournal.services.base import BaseService
 from taskjournal.services.file import FileService
 from taskjournal.services.logger import logger
 
-ENV_PATH = Path.home() / ".config" / "taskjournal" / ".env"
-
 _DEFAULTS = {
     "TEMPLATE_FORMAT": "md",
-    "BASE_DIR": str(Path.home() / "Documents" / "DailyNotes"),
-    "BACKUP_DIR": str(Path.home() / "Documents" / "Backup"),
+    "BASE_DIR": str(DEFAULT_BASE_DIR),
+    "BACKUP_DIR": str(DEFAULT_BACKUP_DIR),
     "JIRA_ORGANIZATION": "organization",
     "JIRA_EMAIL": "your-email@example.com",
     "JIRA_API_TOKEN": "your-jira-key",

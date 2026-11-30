@@ -1,23 +1,49 @@
 import logging
 import os
 from pathlib import Path
+from re import fullmatch
 
 from dotenv import load_dotenv
 
 from taskjournal.constants import PLACEHOLDER_HOME_WIFI, PLACEHOLDER_OFFICE_WIFI
 
-dotenv_path = Path.home() / ".config" / "taskjournal" / ".env"
+CONFIG_DIR = Path.home() / ".config" / "taskjournal"
 
-if not dotenv_path.exists():
-    logging.warning(f"⚠️  Warning: {dotenv_path} not found. Using default values.")
 
-load_dotenv(dotenv_path)
+def resolve_profile(raw: str | None) -> str:
+    profile = (raw or "").strip()
+    if profile and not fullmatch(r"[A-Za-z0-9_-]+", profile):
+        raise SystemExit(
+            f"Invalid WK_PROFILE '{profile}': use only letters, digits, '-' and '_'."
+        )
+    return profile
+
+
+def env_path_for(profile: str, config_dir: Path = CONFIG_DIR) -> Path:
+    return config_dir / (f"{profile}.env" if profile else ".env")
+
+
+def default_dir_for(name: str, profile: str) -> Path:
+    # Named profiles get their own default folders so a missing profile .env
+    # never writes into the default journal.
+    return Path.home() / "Documents" / (f"{name}-{profile}" if profile else name)
+
+
+PROFILE = resolve_profile(os.getenv("WK_PROFILE"))
+ENV_PATH = env_path_for(PROFILE)
+DEFAULT_BASE_DIR = default_dir_for("DailyNotes", PROFILE)
+DEFAULT_BACKUP_DIR = default_dir_for("Backup", PROFILE)
+
+if not ENV_PATH.exists():
+    logging.warning(f"⚠️  Warning: {ENV_PATH} not found. Using default values.")
+
+load_dotenv(ENV_PATH)
 
 # Constants loaded from .env
-BASE_DIR = os.getenv("BASE_DIR", Path.home() / "Documents/DailyNotes/")
+BASE_DIR = os.getenv("BASE_DIR", DEFAULT_BASE_DIR)
 _bp_env = os.getenv("BASE_PROJECT", "")
 BASE_PROJECT = Path(_bp_env) if _bp_env else Path(__file__).parent
-BACKUP_DIR = os.getenv("BACKUP_DIR", Path.home() / "Documents/Backup/")
+BACKUP_DIR = os.getenv("BACKUP_DIR", DEFAULT_BACKUP_DIR)
 # Template paths
 TEMPLATE_FORMAT = os.getenv("TEMPLATE_FORMAT", "md")
 TEMPLATES_DIR = f"templates/{TEMPLATE_FORMAT}"
