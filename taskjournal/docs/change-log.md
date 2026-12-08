@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.94.0
+
+- Bump the uv group in /taskjournal with 2 updates
+
 ## 0.93.0
 
 - Add wk profile to list profiles and switch the active one
