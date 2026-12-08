@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.95.0
+
+- Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 in the github-actions group
+
 ## 0.94.0
 
 - Bump the uv group in /taskjournal with 2 updates
