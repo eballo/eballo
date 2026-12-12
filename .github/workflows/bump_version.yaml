@@ -96,6 +96,15 @@ jobs:
           echo "old_version=$OLD_VERSION" >> "$GITHUB_OUTPUT"
           echo "new_version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Sync project version in uv.lock
+        working-directory: taskjournal
+        env:
+          NEW_VERSION: ${{ steps.version.outputs.new_version }}
+        run: |
+          set -euo pipefail
+          sed -i "/^name = \"taskjournal\"$/{n;s/^version = \".*\"$/version = \"${NEW_VERSION}\"/}" uv.lock
+          grep -A1 '^name = "taskjournal"$' uv.lock | grep -q "^version = \"${NEW_VERSION}\"$"
+
       - name: Update changelog with version and PR comment
         working-directory: taskjournal
         env:
@@ -127,7 +136,7 @@ jobs:
         working-directory: taskjournal
         run: |
           set -euo pipefail
-          git add pyproject.toml taskjournal/cli/__init__.py README.md docs/change-log.md
+          git add pyproject.toml taskjournal/cli/__init__.py README.md docs/change-log.md uv.lock
           git commit -m "Bump version: ${{ steps.version.outputs.old_version }} -> ${{ steps.version.outputs.new_version }}"
           git tag -a "v${{ steps.version.outputs.new_version }}" -m "Release v${{ steps.version.outputs.new_version }}"
           git push --follow-tags origin main
