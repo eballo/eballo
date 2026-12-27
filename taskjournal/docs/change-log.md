@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.96.1
+
+- Sync project version in uv.lock on release bump
+
 ## 0.96.0
 
 - Bump the uv group across 1 directory with 3 updates
